@@ -1,6 +1,28 @@
-# Bleach: Soul Resurrección — PC Recomp
+# r99pha's BSRRecomp — Bleach: Soul Resurrección PC Recomp (fork)
 
-[![Support / Apoiar no Ko-fi](.github/assets/kofi-button.svg)](https://ko-fi.com/pxavier)
+> **EN —** This is **r99pha's BSRRecomp**, a parallel fork of
+> [xPXavierx's recomp](https://github.com/xPXavierx/bleach-soul-resurreccion-recomp), based on its v1.4.1. The
+> recompilation is their work. This fork adds:
+> - the **BSRMaster** patch (skins and movesets), built into the recompiled game;
+> - **Import save…** in the launcher: from RPCS3, from a folder (such as the original recomp's data folder) or from a `.zip`;
+> - a fix for the overlapping text on the launcher's Controls screen;
+> - a button to the community's Discord server.
+>
+> It installs side by side with the original, with its own folder, data and uninstall entry. It has no automatic
+> updates: download new versions (r1.0, r1.1…) from [Releases](../../releases).
+>
+> **PT —** Este é o **r99pha's BSRRecomp**, um fork paralelo do
+> [recomp do xPXavierx](https://github.com/xPXavierx/bleach-soul-resurreccion-recomp), baseado na v1.4.1 dele. A
+> recompilação é trabalho dele. Este fork acrescenta:
+> - o patch do **BSRMaster** (skins e movesets), embutido no jogo recompilado;
+> - **Importar save…** no launcher: do RPCS3, de uma pasta (como a pasta de dados do recomp original) ou de um `.zip`;
+> - a correção do texto encavalado na tela de Controles do launcher;
+> - um botão para o servidor da comunidade no Discord.
+>
+> Ele se instala ao lado do original, com pasta, dados e desinstalação próprios. Não tem atualização automática:
+> baixe as versões novas (r1.0, r1.1…) em [Releases](../../releases).
+
+[![Support the original author / Apoie o autor original no Ko-fi](.github/assets/kofi-button.svg)](https://ko-fi.com/pxavier)
 
 **[Português](#português) · [English](#english)**
 
@@ -15,11 +37,10 @@ not an emulator.
 > here or in the setup. You need your own, legally obtained copy of the game (BLUS30769, the US release without
 > updates), for example a dump of your own disc made on your own PS3.
 
-### Support my work
+### Support the original author
 
-If you enjoy this project and would like to support my work on the recomp, you can contribute through
-**[Ko-fi](https://ko-fi.com/pxavier)**. Your support helps me dedicate time to development, fixes and improvements.
-Contributions are entirely optional, and the project remains free for everyone. Thank you!
+The recomp is xPXavierx's work. If you enjoy it, you can support them through **[Ko-fi](https://ko-fi.com/pxavier)**.
+Contributions are entirely optional, and the project remains free for everyone.
 
 ### What the recomp offers
 
@@ -42,7 +63,7 @@ Contributions are entirely optional, and the project remains free for everyone. 
 
 ### Installing
 
-1. Download **`Bleach Soul Resurrección - Setup.exe`** from [Releases](../../releases).
+1. Download **`BSRRecomp r99pha - Setup.exe`** from [Releases](../../releases).
 2. Run it. The first page checks your PC and lists what will be downloaded.
 3. Choose the install folder and your game (`.iso` or dump folder). The setup checks that it is BLUS30769.
 4. PS3 firmware: keep **Download from Sony** (the setup downloads the official `PS3UPDAT.PUP` from Sony's PS3
@@ -55,7 +76,7 @@ Contributions are entirely optional, and the project remains free for everyone. 
    - **recompiles the game on your PC** (3 to 20 minutes depending on the CPU);
    - removes the tools and creates the shortcuts.
 
-Downloads are kept in `%LOCALAPPDATA%\BleachSoulResurreccion\downloads`, so a reinstall or an update does not
+Downloads are kept in `%LOCALAPPDATA%\r99phaBSRRecomp\downloads`, so a reinstall or an update does not
 download everything again.
 
 The verified US disc reports `VERSION 01.02` and `APP_VER 01.00` in `PARAM.SFO`. Setup checks the contents of `PS3_GAME/USRDIR/EBOOT.BIN`. If you see a version error, run `Get-FileHash -Algorithm SHA256 -LiteralPath '.\PS3_GAME\USRDIR\EBOOT.BIN'` in PowerShell from the dump root or the mounted disc. The expected SHA-256 is `bad22f5ef94f516235240efba9d8ba39ac5b0f025d734fe807dc973ccaec67fd`. To report a mismatch, include your hash and the exact error message.
@@ -70,9 +91,9 @@ it runs as a native Windows program.
 
 ### Playing
 
-Choose **Check for updates** in the launcher to check the latest stable GitHub release. If a newer version is available, confirm to download it. The launcher verifies the installer's SHA-256 and opens setup with your current installation folder selected. Complete the wizard to update the game. Your saves, controller bindings and other launcher settings are kept. From v1.3.1 or earlier, run the latest installer manually once to get this button. If you already have v1.3.2, also install v1.3.3 or newer manually once. The first updater could download a release but failed while marking its Windows Internet zone.
+This fork has no **Check for updates** button. To update, download the latest setup from [Releases](../../releases) and run it over your installation. Your saves, controller bindings and other launcher settings are kept.
 
-If v1.3.3 or v1.4 finishes downloading and the installer window does not appear, press **Win + R**, enter `%LOCALAPPDATA%\BleachSoulResurreccion\downloads\launcher`, and open `Bleach.Soul.Resurreccion.-.Setup.exe`. Select your existing installation folder. Starting with v1.4.1, Windows can show its confirmation over the launcher, and the launcher shows the verified installer path if Windows cancels the launch.
+**Import save…** (at the top of the launcher) copies a Bleach save (BLUS30769) into the recomp: from RPCS3 (pick `rpcs3.exe`), from a folder (any folder with the save inside, such as `%LOCALAPPDATA%\BleachSoulResurreccion` of the original recomp) or from a `.zip`. The save that was there is moved to `%LOCALAPPDATA%\r99phaBSRRecomp\saves-anteriores` first.
 
 **Frame Generation (2×)** is off by default. Choose **DLSS** or **FSR** to generate one intermediate frame per rendered frame on a supported GPU. The FPS selector sets the native gameplay target independently. For example, 60 native FPS targets 120 FPS with generation, and 120 native FPS targets 240 FPS. The display refresh rate limits how many frames you can see. Depth and motion vectors use the output resolution. For tracked meshes, the renderer follows each vertex between native frames, including characters that sample the shadow map. The simulation and input still use the base frame rate. The title bar shows native FPS and the active provider’s counter. Movies and scenes without valid depth, camera and HUD-free color play at their native rate.
 
@@ -84,7 +105,7 @@ Open the **Bleach Soul Resurrección** shortcut. In the launcher pick the resolu
 ratio and the game text language, then click **Play**. The launcher remembers your dump; an `.iso` is mounted by Windows
 automatically while the game runs.
 
-- **Saves and settings:** `%LOCALAPPDATA%\BleachSoulResurreccion` (the uninstaller asks whether to remove them).
+- **Saves and settings:** `%LOCALAPPDATA%\r99phaBSRRecomp` (the uninstaller asks whether to remove them).
 - **Shaders:** the first time each scene appears, the game prepares its shaders and may pause briefly; after
   that they are kept on disk.
 - **Esc does not quit the game.** To quit, use the game's menu, the window's close button or Alt+F4.
@@ -99,7 +120,7 @@ In **Controls**, choose **Automatic**, **PlayStation**, **Xbox**, or **Nintendo*
 
 - Ultrawide (21:9 / 32:9) is still experimental: some screen may have elements out of place. If you find one, please
   open an issue with a screenshot. For the original experience, use 16:9.
-- If the game closes with an error, the logs are in `%LOCALAPPDATA%\BleachSoulResurreccion\logs` (the install
+- If the game closes with an error, the logs are in `%LOCALAPPDATA%\r99phaBSRRecomp\logs` (the install
   log is `logs\instalacao.log`). Please open an issue with them.
 
 ### For developers
@@ -112,7 +133,7 @@ In **Controls**, choose **Automatic**, **PlayStation**, **Xbox**, or **Nintendo*
 | `launcher/` | Launcher and setup (C#, .NET Framework 4.8). `montar-instalador-ci.py` builds the complete installer with the tools prepared by `prepare-build.ps1`. |
 | `traducao/` | Game text translations: only the translated strings and a hash of each original string. |
 
-**Build the installer:** you can generate the complete **`Bleach Soul Resurrección - Setup.exe`** from this
+**Build the installer:** you can generate the complete **`BSRRecomp r99pha - Setup.exe`** from this
 public repository by following the [manual build instructions](docs/installer-verification.md#rebuild-locally-powershell-7-windows).
 The steps prepare the required tools, compile the launcher and setup, and package the installer. Building the
 installer does not require a game dump or PS3 firmware; those are supplied by the player when installing the game.
@@ -129,7 +150,8 @@ python bleach-recomp/construir.py --elf EBOOT.elf --firmware <folder with libfon
 - **ps3recomp** — sp00nznet and contributors (MIT).
 - **RPCS3** — the RPCS3 team (GPL v2): EBOOT and firmware decryption, and a reference for PS3 behaviour.
 - **FFmpeg** (GPL v3) — the game's videos. **LLVM-MinGW** (mstorsjo), **CMake**, **Ninja**, **Python**, **Capstone**.
-- Recompilation, fixes, launcher and translations: this project.
+- Recompilation, fixes, launcher and translations: **xPXavierx** ([original project](https://github.com/xPXavierx/bleach-soul-resurreccion-recomp)).
+- This fork (BSRMaster patch, save import, launcher changes): **r99pha**.
 - *Bleach* © Tite Kubo/Shueisha, TV Tokyo, dentsu, Pierrot. *Bleach: Soul Resurrección* (developed by Racjin)
   belongs to its respective owners. This is a non-commercial fan project, not affiliated with those rights
   holders. All trademarks belong to their owners.
@@ -145,11 +167,10 @@ traduzido de PowerPC/SPU para C++ e compilado como um programa nativo do Windows
 > aqui ou no instalador. Você precisa da sua própria cópia original do jogo (BLUS30769, a versão americana sem
 > atualização), obtida legalmente, por exemplo fazendo o dump do seu disco no seu PS3.
 
-### Apoie meu trabalho
+### Apoie o autor original
 
-Se você gostou do projeto e deseja apoiar meu trabalho no recomp, pode contribuir pelo
-**[Ko-fi](https://ko-fi.com/pxavier)**. Seu apoio me ajuda a dedicar tempo ao desenvolvimento, às correções e às melhorias.
-As contribuições são totalmente opcionais, e o projeto continua gratuito para todos. Obrigado!
+O recomp é trabalho do xPXavierx. Se você gostou, pode apoiá-lo pelo **[Ko-fi](https://ko-fi.com/pxavier)**.
+As contribuições são totalmente opcionais, e o projeto continua gratuito para todos.
 
 ### O que o recomp oferece
 
@@ -172,7 +193,7 @@ As contribuições são totalmente opcionais, e o projeto continua gratuito para
 
 ### Como instalar
 
-1. Baixe **`Bleach Soul Resurrección - Setup.exe`** na página de [Releases](../../releases).
+1. Baixe **`BSRRecomp r99pha - Setup.exe`** na página de [Releases](../../releases).
 2. Abra o setup. A primeira tela verifica o seu PC e mostra o que vai ser baixado.
 3. Escolha a pasta de instalação e o seu jogo (`.iso` ou a pasta do dump). O setup confere se é o BLUS30769.
 4. Firmware do PS3: deixe **Baixar da Sony** (o setup baixa o `PS3UPDAT.PUP` oficial do servidor de
@@ -185,7 +206,7 @@ As contribuições são totalmente opcionais, e o projeto continua gratuito para
    - **recompila o jogo no seu PC** (de 3 a 20 minutos, conforme o processador);
    - apaga as ferramentas e cria os atalhos.
 
-Os downloads ficam guardados em `%LOCALAPPDATA%\BleachSoulResurreccion\downloads`; uma reinstalação ou
+Os downloads ficam guardados em `%LOCALAPPDATA%\r99phaBSRRecomp\downloads`; uma reinstalação ou
 atualização não baixa tudo de novo.
 
 O disco americano verificado informa `VERSION 01.02` e `APP_VER 01.00` no `PARAM.SFO`. O instalador confere o conteúdo de `PS3_GAME/USRDIR/EBOOT.BIN`. Se aparecer um erro de versão, abra o PowerShell na raiz do dump ou do disco montado e execute `Get-FileHash -Algorithm SHA256 -LiteralPath '.\PS3_GAME\USRDIR\EBOOT.BIN'`. O SHA-256 esperado é `bad22f5ef94f516235240efba9d8ba39ac5b0f025d734fe807dc973ccaec67fd`. Para relatar uma divergência, informe o hash obtido e a mensagem de erro exata.
@@ -200,9 +221,9 @@ RPCS3; ele roda como um programa nativo do Windows.
 
 ### Como jogar
 
-Use **Verificar atualizações** no launcher para consultar a última versão estável no GitHub. Se houver uma versão nova, confirme o download. O launcher confere o SHA-256 e abre o instalador com a pasta atual do jogo selecionada. Conclua o assistente para atualizar. Seus saves, o remapeamento do controle e as demais configurações são preservados. Quem usa a v1.3.1 ou anterior precisa executar o instalador mais recente manualmente uma vez para obter o botão. Quem já instalou a v1.3.2 também precisa instalar a v1.3.3 ou mais recente manualmente uma vez. O primeiro atualizador conseguia baixar o arquivo, mas falhava ao registrar sua origem da Internet no Windows.
+Este fork não tem o botão **Verificar atualizações**. Para atualizar, baixe o instalador mais recente em [Releases](../../releases) e rode-o sobre a sua instalação. Seus saves, o remapeamento do controle e as demais configurações são preservados.
 
-Se a v1.3.3 ou a v1.4 concluir o download e a janela de instalação não aparecer, pressione **Win + R**, digite `%LOCALAPPDATA%\BleachSoulResurreccion\downloads\launcher` e abra `Bleach.Soul.Resurreccion.-.Setup.exe`. Selecione a pasta atual do jogo. A partir da v1.4.1, o Windows pode exibir a confirmação sobre o launcher. Se o Windows cancelar a abertura, o launcher mostra o caminho do instalador verificado.
+**Importar save…** (no topo do launcher) copia um save do Bleach (BLUS30769) para o recomp: do RPCS3 (escolha o `rpcs3.exe`), de uma pasta (qualquer pasta com o save dentro, como a `%LOCALAPPDATA%\BleachSoulResurreccion` do recomp original) ou de um `.zip`. O save que estava lá antes é movido para `%LOCALAPPDATA%\r99phaBSRRecomp\saves-anteriores`.
 
 Em **Geração de quadros (2×)**, escolha **DLSS** ou **FSR** para gerar um quadro intermediário por quadro renderizado em GPUs compatíveis. O seletor de FPS define a taxa nativa da gameplay de forma independente. Por exemplo, 60 FPS nativos têm como alvo 120 FPS com geração, e 120 FPS nativos têm como alvo 240 FPS. A taxa de atualização do monitor limita quantos quadros você pode ver. O título da janela mostra o FPS nativo e o contador do modo escolhido. A opção vem desligada. Vídeos e cenas sem dados válidos de câmera, profundidade e cor antes do HUD mantêm a cadência original.
 
@@ -214,7 +235,7 @@ Abra o atalho **Bleach Soul Resurrección**. No launcher escolha resolução, FP
 texto do jogo, e clique em **Jogar**. O launcher lembra o seu dump; se ele for um `.iso`, o Windows o monta sozinho
 enquanto o jogo roda.
 
-- **Saves e configurações:** `%LOCALAPPDATA%\BleachSoulResurreccion` (o desinstalador pergunta se deve apagá-los).
+- **Saves e configurações:** `%LOCALAPPDATA%\r99phaBSRRecomp` (o desinstalador pergunta se deve apagá-los).
 - **Shaders:** na primeira vez que cada cena aparece, o jogo prepara os shaders dela e pode dar uma pausa curta;
   depois eles ficam guardados no disco.
 - **Esc não fecha o jogo.** Para sair, use o menu do jogo, o botão de fechar da janela ou Alt+F4.
@@ -229,7 +250,7 @@ Em **Controles**, escolha **Automático**, **PlayStation**, **Xbox** ou **Ninten
 
 - O ultrawide (21:9 / 32:9) ainda é experimental: alguma tela pode ter elementos fora do lugar. Se encontrar uma, abra
   uma *issue* com um print. Para a experiência original, use 16:9.
-- Se o jogo fechar com erro, os logs ficam em `%LOCALAPPDATA%\BleachSoulResurreccion\logs` (e o da instalação em
+- Se o jogo fechar com erro, os logs ficam em `%LOCALAPPDATA%\r99phaBSRRecomp\logs` (e o da instalação em
   `logs\instalacao.log`). Abra uma *issue* com eles.
 
 ### Para desenvolvedores
@@ -242,7 +263,7 @@ Em **Controles**, escolha **Automático**, **PlayStation**, **Xbox** ou **Ninten
 | `launcher/` | Launcher e setup (C#, .NET Framework 4.8). `montar-instalador-ci.py` gera o instalador completo com as ferramentas preparadas por `prepare-build.ps1`. |
 | `traducao/` | Traduções do texto do jogo: só os textos traduzidos e o *hash* do texto original. |
 
-**Compilar o instalador:** você pode gerar o **`Bleach Soul Resurrección - Setup.exe`** completo a partir deste
+**Compilar o instalador:** você pode gerar o **`BSRRecomp r99pha - Setup.exe`** completo a partir deste
 repositório público seguindo o [passo a passo de compilação manual](docs/installer-verification.md#rebuild-locally-powershell-7-windows).
 As etapas preparam as ferramentas necessárias, compilam o launcher e o setup e montam o instalador. Para gerar
 o instalador, não é preciso ter o dump do jogo nem o firmware do PS3; o jogador fornece esses arquivos durante a instalação.
@@ -259,7 +280,8 @@ python bleach-recomp/construir.py --elf EBOOT.elf --firmware <pasta com libfont.
 - **ps3recomp** — sp00nznet e colaboradores (MIT).
 - **RPCS3** — equipe RPCS3 (GPL v2): decifração do EBOOT e do firmware, e referência de comportamento do PS3.
 - **FFmpeg** (GPL v3) — vídeos do jogo. **LLVM-MinGW** (mstorsjo), **CMake**, **Ninja**, **Python**, **Capstone**.
-- Recompilação, correções, launcher e traduções: este projeto.
+- Recompilação, correções, launcher e traduções: **xPXavierx** ([projeto original](https://github.com/xPXavierx/bleach-soul-resurreccion-recomp)).
+- Este fork (patch do BSRMaster, importação de save, mudanças no launcher): **r99pha**.
 - *Bleach* © Tite Kubo/Shueisha, TV Tokyo, dentsu, Pierrot. *Bleach: Soul Resurrección* (desenvolvido pela Racjin)
   pertence aos seus respectivos donos. Este é um projeto de fãs, sem fins lucrativos e sem ligação com esses
   titulares. Todas as marcas pertencem aos seus donos.

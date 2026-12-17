@@ -4,9 +4,9 @@
 
 Open **Actions → Build setup → Run workflow**. The default `release_tag` value
 `@latest` compares the latest published release automatically. You can also enter
-an existing release tag such as `v1.1`. The workflow resolves that tag to a full commit
+an existing release tag such as `r1.0` (this fork's versions; the original's were `v1.x`). The workflow resolves that tag to a full commit
 ID, rebuilds its installer twice on separate clean Windows runners, downloads
-the release's exact `Bleach.Soul.Resurreccion.-.Setup.exe` asset and compares all
+the release's exact `BSRRecomp.r99pha.-.Setup.exe` asset and compares all
 three complete files using SHA-256. It never runs the downloaded installer.
 
 A green run with `verified` means all three hashes match. A red run retains
@@ -72,10 +72,10 @@ the verification report, manifests and signed attestation bundle. An existing
 release is never overwritten. Run the workflow again with that release tag to
 independently rebuild and compare the actual published download.
 
-Verify a downloaded installer using GitHub CLI:
+Verify a downloaded installer using GitHub CLI (replace `OWNER/REPO` with this fork's repository, for example `r99pha/bleach-soul-resurreccion-recomp`):
 
 ```powershell
-gh attestation verify "Bleach.Soul.Resurreccion.-.Setup.exe" --repo xPXavierx/bleach-soul-resurreccion-recomp --signer-workflow xPXavierx/bleach-soul-resurreccion-recomp/.github/workflows/release.yml
+gh attestation verify "BSRRecomp.r99pha.-.Setup.exe" --repo OWNER/REPO --signer-workflow OWNER/REPO/.github/workflows/release.yml
 ```
 
 Review the attestation's source commit, workflow ref and invocation URL. An
@@ -99,7 +99,7 @@ tar -xf source.tar -C snapshot
 ./launcher/prepare-build.ps1 -Destination build-tools
 ./build-tools/python/python.exe launcher/montar-instalador-ci.py --source snapshot --source-commit $commit --recipe-commit $commit --tools build-tools --work build-first --saida dist-first
 ./build-tools/python/python.exe launcher/montar-instalador-ci.py --source snapshot --source-commit $commit --recipe-commit $commit --tools build-tools --work build-second --saida dist-second
-Get-FileHash 'dist-first/Bleach Soul Resurrección - Setup.exe', 'dist-second/Bleach Soul Resurrección - Setup.exe'
+Get-FileHash 'dist-first/BSRRecomp r99pha - Setup.exe', 'dist-second/BSRRecomp r99pha - Setup.exe'
 ```
 
 Use the same recipe and source commit as the workflow. Local uncommitted edits

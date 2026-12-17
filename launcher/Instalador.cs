@@ -552,7 +552,7 @@ class JanelaInstalador : Form
 
         // 1: folder, dump, firmware.
         rPasta = Texto(1, "", 32, 262, 8.5f, true, Tema.VermelhoClaro);
-        string padrao = destinoInicial == null ? Registro.Pasta() ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Bleach Soul Resurreccion")
+        string padrao = destinoInicial == null ? Registro.Pasta() ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Instalacao.PastaPadrao)
             : Path.GetFullPath(destinoInicial);
         pasta = new TextBox { Text = padrao, Location = new Point(32, 282), Size = new Size(470, 26), Font = new Font("Segoe UI", 10f),
                               BackColor = Color.FromArgb(22, 22, 28), ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
@@ -562,8 +562,8 @@ class JanelaInstalador : Form
         {
             using (var d = new FolderBrowserDialog { SelectedPath = pasta.Text, ShowNewFolderButton = true })
                 if (d.ShowDialog(this) == DialogResult.OK)
-                    pasta.Text = d.SelectedPath.EndsWith("Bleach Soul Resurreccion", StringComparison.OrdinalIgnoreCase)
-                               ? d.SelectedPath : Path.Combine(d.SelectedPath, "Bleach Soul Resurreccion");
+                    pasta.Text = d.SelectedPath.EndsWith(Instalacao.PastaPadrao, StringComparison.OrdinalIgnoreCase)
+                               ? d.SelectedPath : Path.Combine(d.SelectedPath, Instalacao.PastaPadrao);
         };
         pasta.TextChanged += delegate { MostrarEspaco(); };
 
@@ -921,7 +921,7 @@ static class ProgramaInstalador
                 {
                     if (e.Jogo == null) throw new Exception("/jogo <iso|pasta>");
                     e.Destino = Path.GetFullPath(e.Destino ?? Path.Combine(Environment.GetFolderPath(
-                        Environment.SpecialFolder.ProgramFiles), "Bleach Soul Resurreccion"));
+                        Environment.SpecialFolder.ProgramFiles), Instalacao.PastaPadrao));
                     Directory.CreateDirectory(Instalacao.Logs);
                     using (var p = new StreamWriter(Path.Combine(Instalacao.Logs, "instalacao-progresso.txt"), false, Encoding.UTF8) { AutoFlush = true })
                     {

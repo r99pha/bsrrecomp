@@ -13,10 +13,15 @@ using System.Windows.Automation;
 
 static class Instalacao
 {
-    public const string Titulo = "Bleach: Soul Resurrección";
-    public const string NomeAtalho = "Bleach Soul Resurrección";
-    public const string Id = "BleachSoulResurreccion";   // ASCII: data folder, registry key
-    public const string Versao = "1.4.1";
+    // r99pha's BSRRecomp: a parallel fork of xPXavierx's recomp, with its own name, data folder,
+    // uninstall entry and versions (r1.0, r1.1...), so it installs side by side with the original.
+    public const string Titulo = "r99pha's BSRRecomp";
+    public const string NomeDoJogo = "Bleach: Soul Resurrección";
+    public const string NomeAtalho = "r99pha's BSRRecomp";
+    public const string PastaPadrao = "r99pha BSRRecomp";   // default install folder under Program Files
+    public const string Id = "r99phaBSRRecomp";   // ASCII: data folder, registry key
+    public const string Versao = "r1.0";
+    public const string VersaoOriginal = "1.4.1";   // the upstream release this fork is based on
 
     // The launcher's folder: bin\, configuracao.json, rpcs3\, firmware\ (personal build).
     public static string Pasta = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
@@ -585,7 +590,7 @@ static class Execucao
         e["BLEACH_DOF"] = controles["dof"] == "off" ? "off" : "on";
         e["PAD_BUTTON_MAP"] = controles["botoes"];
         e["BLEACH_PAD_ICONS"] = controles.Ou("icones", "auto");
-        e["PS3_TITLE"] = Instalacao.Titulo;
+        e["PS3_TITLE"] = Instalacao.NomeDoJogo;
         if (Instalacao.PastaRevisao != null)
             e["BLEACH_FFMPEG"] = Path.Combine(Instalacao.Pasta, "bin", "ffmpeg.exe");
         e["PS3_VFS_ROOT"] = Util.ParaJogo(raizJogo.TrimEnd('\\'));

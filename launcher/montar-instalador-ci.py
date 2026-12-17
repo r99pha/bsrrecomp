@@ -11,12 +11,13 @@ from framegen_runtime import prepare as stage_framegen
 
 aqui = Path(__file__).resolve().parent          # launcher/
 raiz = aqui.parent                              # repository root
-NOME = 'Bleach Soul Resurrección - Setup.exe'
+NOME = 'BSRRecomp r99pha - Setup.exe'
 csc = None
 refs = None
 HOST = ['CMakeLists.txt', 'main.cpp', 'stubs.cpp', 'sail_bridge.cpp', 'generate_spu_variants.py',
         'generate_native_kernels.py', 'patch_game_timing.py', 'generate_fonts.py', 'spu-manifest.json',
-        'font-manifest.json', 'construir.py', 'gerar_edicoes.py', 'edicoes-recompilado.json']
+        'font-manifest.json', 'construir.py', 'gerar_edicoes.py', 'edicoes-recompilado.json',
+        'aplicar_bsrmaster.py', 'bsrmaster/patch.yml']   # BSRMaster fork: skins and movesets
 FORA_SDK = {'.git', 'scratch', '__pycache__', 'build', 'out'}
 # SHA-256 of the third-party files inside the published v1.1 setup: the CI build must ship the same ones.
 ESPERADO = {
@@ -77,7 +78,7 @@ def montar(rpcs3, ffmpeg, saida, obra):
     if obra.exists(): raise SystemExit('Use a new build directory: ' + str(obra))
     stage = obra / 'stage-setup'
     stage.mkdir(parents=True)
-    compilar_cs(stage / 'Bleach Launcher.exe', ['Launcher.cs', 'Atualizacao.cs', 'Nucleo.cs', 'Visual.cs', 'Idiomas.cs', 'Traducao.cs', 'Controles.cs', 'VisualControles.cs'], ['/resource:previa-botoes.png,previa-botoes.png'])
+    compilar_cs(stage / 'Bleach Launcher.exe', ['Launcher.cs', 'Nucleo.cs', 'Visual.cs', 'Idiomas.cs', 'Traducao.cs', 'Controles.cs', 'VisualControles.cs'], ['/resource:previa-botoes.png,previa-botoes.png'])
     stub = obra / 'Instalador-setup.exe'
     compilar_cs(stub, ['Instalador.cs', 'Compilacao.cs', 'Nucleo.cs', 'Visual.cs', 'Idiomas.cs'],
                 ['/win32manifest:instalador.manifest'])

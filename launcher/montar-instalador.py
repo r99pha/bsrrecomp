@@ -1,4 +1,4 @@
-"""Builds the setup into outputs/Instaladores: "Bleach Soul Resurrección - Setup.exe".
+"""Builds the setup into outputs/Instaladores: "BSRRecomp r99pha - Setup.exe".
 
 It carries nothing derived from the game: no EBOOT, no recompiled code, no shaders, no firmware.
 The player's PC rebuilds the game from their own dump (Instalador.cs, Compilacao.cs, construir.py).
@@ -20,7 +20,7 @@ aqui = Path(__file__).resolve().parent
 work = aqui.parent
 raiz = work.parent
 saida = raiz / 'outputs' / 'Instaladores'
-NOME = 'Bleach Soul Resurrección - Setup.exe'
+NOME = 'BSRRecomp r99pha - Setup.exe'
 ffmpeg = Path('C:/ffmpeg-2026-09-02-git-9fc8c785e2-essentials_build')
 rpcs3 = Path.home() / 'Downloads' / 'rpcs3-v0.0.30-16061-85f4c38b_win64'
 config = raiz / 'outputs' / 'BleachRecomp-Claude' / 'configuracao.json'
@@ -32,7 +32,8 @@ host = work / 'bleach-recomp'
 # Host sources of bleach-recomp that the build needs (construir.py copies them next to the lift).
 HOST = ['CMakeLists.txt', 'main.cpp', 'stubs.cpp', 'sail_bridge.cpp', 'generate_spu_variants.py',
         'generate_native_kernels.py', 'patch_game_timing.py', 'generate_fonts.py', 'spu-manifest.json',
-        'font-manifest.json', 'construir.py', 'gerar_edicoes.py', 'edicoes-recompilado.json']
+        'font-manifest.json', 'construir.py', 'gerar_edicoes.py', 'edicoes-recompilado.json',
+        'aplicar_bsrmaster.py', 'bsrmaster/patch.yml']   # BSRMaster fork: skins and movesets
 # Never packed from the SDK: work folders, caches, a third-party PDF.
 FORA_SDK = {'.git', 'scratch', '__pycache__', 'build', 'out'}
 
@@ -92,7 +93,7 @@ def montar():
     stage = work / 'bleach-install' / 'stage-setup'
     if stage.exists(): shutil.rmtree(stage)
     stage.mkdir(parents=True)
-    compilar_cs(stage / 'Bleach Launcher.exe', ['Launcher.cs', 'Atualizacao.cs', 'Nucleo.cs', 'Visual.cs', 'Idiomas.cs', 'Traducao.cs', 'Controles.cs', 'VisualControles.cs'], ['/resource:previa-botoes.png,previa-botoes.png'])
+    compilar_cs(stage / 'Bleach Launcher.exe', ['Launcher.cs', 'Nucleo.cs', 'Visual.cs', 'Idiomas.cs', 'Traducao.cs', 'Controles.cs', 'VisualControles.cs'], ['/resource:previa-botoes.png,previa-botoes.png', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'])
     stub = work / 'bleach-install' / 'Instalador-setup.exe'
     compilar_cs(stub, ['Instalador.cs', 'Compilacao.cs', 'Nucleo.cs', 'Visual.cs', 'Idiomas.cs'],
                 ['/win32manifest:instalador.manifest', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'])

@@ -256,6 +256,9 @@ sealed class EscolhaControle : RadioButton
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor |
                  ControlStyles.ResizeRedraw,true);
+        // RadioButton is Opaque: without this its background (the scene behind) is never painted and the
+        // shared double buffer shows what the previous control left there (as BotaoControles, Launcher.cs).
+        SetStyle(ControlStyles.Opaque,false);
         BackColor=Color.Transparent;
     }
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); sobre=true; Invalidate(); }
@@ -541,6 +544,7 @@ sealed class AbaControle : RadioButton
         Text=AccessibleName=texto; AutoSize=false; Cursor=Cursors.Hand; Margin=Padding.Empty;
         BackColor=EstiloControle.Fundo;
         SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer,true);
+        SetStyle(ControlStyles.Opaque,false);   // paint BackColor first (see EscolhaControle)
     }
     protected override void OnPaint(PaintEventArgs e)
     {

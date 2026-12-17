@@ -16,8 +16,8 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-NAME = 'Bleach Soul Resurrección - Setup.exe'
-ASSET = 'Bleach.Soul.Resurreccion.-.Setup.exe'
+NAME = 'BSRRecomp r99pha - Setup.exe'
+ASSET = 'BSRRecomp.r99pha.-.Setup.exe'
 
 
 def digest(path):

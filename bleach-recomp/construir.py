@@ -86,6 +86,7 @@ def main():
     p.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     p.add_argument('--gerar-apenas', action='store_true', help='stop after generating the sources')
     p.add_argument('--sem-edicoes', action='store_true', help='skip the hand edits (for gerar_edicoes.py)')
+    p.add_argument('--sem-bsrmaster', action='store_true', help='skip the BSRMaster patch (skins and movesets)')
     a = p.parse_args()
 
     elf = a.elf.resolve()
@@ -131,6 +132,12 @@ def main():
     rodar(py, raiz / 'patch_game_timing.py', raiz / 'recompiled')
     if not a.sem_edicoes:
         aplicar_edicoes(raiz, host / 'edicoes-recompilado.json', 'recompiled/')
+    # BSRMaster (fork): the RPCS3 patch's code caves, applied to the lifted code after the hand edits.
+    if not a.sem_edicoes and not a.sem_bsrmaster:
+        rodar(py, host / 'aplicar_bsrmaster.py', raiz / 'recompiled', host / 'bsrmaster' / 'patch.yml', elf, tools)
+    else:
+        (raiz / 'recompiled' / 'bsrmaster_caves.cpp').write_text(
+            '#include "ppu_recomp.h"\nextern "C" void bsr_instalar_caves(void) {}\n', encoding='utf-8', newline='\n')
 
     etapa('spu')
     sys.path.insert(0, str(tools))

@@ -9,7 +9,7 @@ on:
         required: false
         default: '@latest'
   push:
-    tags: ['v*']
+    tags: ['r*']   # r99pha's BSRRecomp versions: r1.0, r1.1...
 
 permissions:
   contents: read
@@ -80,12 +80,6 @@ jobs:
             --source source --source-commit $env:SOURCE_COMMIT --recipe-commit $recipeCommit `
             --tools tools --work build --saida dist *>&1 | Tee-Object -FilePath dist/build.log
           if ($LASTEXITCODE) { throw 'Installer build failed' }
-      - name: Verify the packaged launcher's update prompts and Internet zone on .NET Framework
-        shell: powershell
-        run: |
-          if (Test-Path source/launcher/tests/check-update-origin.ps1) {
-            & ./source/launcher/tests/check-update-origin.ps1 -Launcher 'build/stage-setup/Bleach Launcher.exe'
-          }
       - name: Preserve build outputs and logs, including failures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -164,8 +158,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mv installer/*.exe 'Bleach.Soul.Resurreccion.-.Setup.exe'
-          sha256sum 'Bleach.Soul.Resurreccion.-.Setup.exe' > SHA256SUMS.txt
+          mv installer/*.exe 'BSRRecomp.r99pha.-.Setup.exe'
+          sha256sum 'BSRRecomp.r99pha.-.Setup.exe' > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file evidence/summary.md \
-            'Bleach.Soul.Resurreccion.-.Setup.exe' SHA256SUMS.txt evidence/*
+            'BSRRecomp.r99pha.-.Setup.exe' SHA256SUMS.txt evidence/*

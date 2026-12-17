@@ -88,6 +88,7 @@ static int bleach_native_job_run(void(*entry)(spu_context*),spu_context* ctx,int
  * -----------------------------------------------------------------------*/
 extern "C" {
 uint32_t ppu_load_elf(const char* path);      /* ELF -> guest RAM, returns entry OPD */
+void     bsr_instalar_caves(void);              /* BSRMaster fork: the patch caves' tables (bsrmaster_caves.cpp) */
 void     ppu_recomp_register(void);           /* generated: lifted table -> address map */
 void     ppu_hle_init(void);                  /* firmware import NID -> HLE handler */
 void     ppu_sysprx_register(void);           /* boot-critical CRT (sys_initialize_tls, ...) */
@@ -721,6 +722,7 @@ int main(int argc, char** argv)
         fprintf(stderr, "ERROR: could not load %s\n", argv[1]);
         return 1;
     }
+    bsr_instalar_caves();
 
     /* BLEACH_TIMESTEP_PATCH=1 (experiment, with BLEACH_SIMULATION_HZ): the
      * fixed 1/30 s step constants the update code loads from the TOC are
