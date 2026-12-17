@@ -33,7 +33,7 @@ host = work / 'bleach-recomp'
 HOST = ['CMakeLists.txt', 'main.cpp', 'stubs.cpp', 'sail_bridge.cpp', 'generate_spu_variants.py',
         'generate_native_kernels.py', 'patch_game_timing.py', 'generate_fonts.py', 'spu-manifest.json',
         'font-manifest.json', 'construir.py', 'gerar_edicoes.py', 'edicoes-recompilado.json',
-        'aplicar_bsrmaster.py', 'bsrmaster/patch.yml']   # BSRMaster fork: skins and movesets
+        'aplicar_bsrmaster.py']   # BSRMaster fork: applies the patch BSRMaster installs
 # Never packed from the SDK: work folders, caches, a third-party PDF.
 FORA_SDK = {'.git', 'scratch', '__pycache__', 'build', 'out'}
 

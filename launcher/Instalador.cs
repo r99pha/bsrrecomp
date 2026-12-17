@@ -231,6 +231,47 @@ static class Operacoes
     // The steps the progress page lists, in order.
     public static readonly string[] Etapas = { "etapa_copiar", "etapa_eboot", "etapa_firmware", "etapa_ferramentas", "etapa_recompilar", "etapa_finalizar" };
     public static string Log { get { return Path.Combine(Instalacao.Logs, "instalacao.log"); } }
+    public static string LogRecompilacao { get { return Path.Combine(Instalacao.Logs, "recompilacao.log"); } }
+
+    // BSRMaster (fork): recompiles the installed game with the patch BSRMaster installed (or without it,
+    // once removed), from what the installation kept: the sources (fonte\), the decrypted EBOOT, the
+    // firmware modules and the downloaded tools. progresso(0 tools / 1 build / 2 cleanup, 0..1000, text).
+    // The new game replaces bin\ only at the very end; a failed or cancelled build keeps the old one.
+    public static void Recompilar(string destino, Action<int, int, string> progresso, Func<bool> cancelado)
+    {
+        Instalacao.Pasta = destino;
+        if (!Dump.ElfPronto()) throw new Exception(L.T("bsr_sem_elf"));
+        string[] prx = Firmware.Prx();
+        if (prx == null) throw new Exception(L.T("bsr_sem_elf"));
+        long total = 0, baixado = 0;
+        foreach (var d in Rede.Ferramentas) total += d.Tamanho;
+        foreach (var d in Rede.Ferramentas)
+        {
+            long antes = baixado;
+            Rede.Baixar(d, (a, b) => progresso(0, Mil(antes + a, total) * 8 / 10, L.F("baixando", d.Nome) + "  " + Mb(a, b)), cancelado);
+            baixado += d.Tamanho;
+        }
+        string trabalho = Path.Combine(Path.GetPathRoot(destino), "BleachRecomp-compilacao");
+        try { Directory.CreateDirectory(trabalho); }
+        catch (Exception) { trabalho = Path.Combine(Instalacao.Dados, "compilacao"); }
+        try
+        {
+            var ferramentas = Compilacao.PrepararFerramentas(trabalho,
+                (nome, a, b) => progresso(0, 800 + Mil(a, b) / 5, L.F("extraindo_ferramenta", nome)), cancelado);
+            progresso(1, 0, L.T("sub_1"));
+            Compilacao.Construir(ferramentas, Path.Combine(destino, "fonte"), Instalacao.Elf, prx, trabalho,
+                Path.Combine(destino, "bin"), LogRecompilacao, (etapa, feito, n) =>
+                {
+                    if (etapa == 6) progresso(1, 60 + Mil(feito, n) * 93 / 100, L.F("compilando", feito, n));
+                    else progresso(1, etapa < 6 ? etapa * 10 : 990, L.T("sub_" + etapa));
+                }, cancelado, null, Instalacao.PatchBsrSeHouver);
+        }
+        finally
+        {
+            progresso(2, 100, L.T("limpando"));
+            try { Directory.Delete(trabalho, true); } catch { }
+        }
+    }
 
     static int Mil(long a, long b) { return b <= 0 ? 0 : (int)Math.Max(0, Math.Min(1000, a * 1000 / b)); }
     static string Mb(long a, long b) { return b > 0 ? L.F("mb_de", a / 1e6, b / 1e6) : L.F("mb", a / 1e6); }
@@ -359,7 +400,7 @@ static class Operacoes
                     // Generating the code takes ~1 minute, compiling all the rest.
                     if (etapa == 6) progresso(4, 60 + Mil(feito, total) * 93 / 100, L.F("compilando", feito, total));
                     else progresso(4, etapa < 6 ? etapa * 10 : 990, L.T("sub_" + etapa));
-                }, cancelado, hashElf);
+                }, cancelado, hashElf, revisao == null ? Instalacao.PatchBsrSeHouver : null);
             if (revisao != null)
             {
                 string registro = Path.Combine(Dump.Revisoes, o.HashAceito + ".txt");
@@ -881,6 +922,64 @@ class JanelaInstalador : Form
     public static float K = 1f;
 }
 
+// BSRMaster (fork): "Desinstalar.exe /recompilar" (started by the launcher) shows only this progress window.
+class JanelaRecompilar : Form
+{
+    readonly ProgressBar barra = new ProgressBar { Maximum = 3000 };
+    readonly Label texto = new Label { AutoEllipsis = true };
+    readonly Button cancelar = new Button();
+    volatile bool cancelou;
+    public int Codigo = 1;   // exit code: 0 done, 1 failed, 2 cancelled
+
+    public JanelaRecompilar(string destino)
+    {
+        float k = JanelaInstalador.K;
+        Text = Instalacao.Titulo;
+        try { Icon = Icon.ExtractAssociatedIcon(Path.Combine(destino, "Bleach Launcher.exe")); } catch { }
+        FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false;
+        StartPosition = FormStartPosition.CenterScreen;
+        Font = new Font("Segoe UI", 9f);
+        ClientSize = new Size((int)(460 * k), (int)(150 * k));
+        var titulo = new Label { Text = L.T("bsr_recompilando"), AutoSize = false, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+                                 Bounds = new Rectangle((int)(16 * k), (int)(14 * k), (int)(428 * k), (int)(24 * k)) };
+        texto.Bounds = new Rectangle((int)(16 * k), (int)(44 * k), (int)(428 * k), (int)(20 * k));
+        barra.Bounds = new Rectangle((int)(16 * k), (int)(70 * k), (int)(428 * k), (int)(20 * k));
+        cancelar.Text = L.T("cancelar");
+        cancelar.Bounds = new Rectangle((int)(344 * k), (int)(106 * k), (int)(100 * k), (int)(30 * k));
+        cancelar.Click += delegate { cancelou = true; cancelar.Enabled = false; texto.Text = L.T("cancelando"); };
+        Controls.AddRange(new Control[] { titulo, texto, barra, cancelar });
+        FormClosing += delegate(object o, FormClosingEventArgs e)
+        {
+            if (Codigo == 1 && !cancelou && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; cancelar.PerformClick(); }
+        };
+        Shown += delegate
+        {
+            var t = new System.Threading.Thread(() =>
+            {
+                string erro = null;
+                try
+                {
+                    Operacoes.Recompilar(destino, (etapa, valor, txt) => BeginInvoke((Action)delegate
+                    {
+                        barra.Value = Math.Max(0, Math.Min(3000, etapa * 1000 + valor));
+                        if (!cancelou) texto.Text = txt;
+                    }), () => cancelou);
+                    Codigo = 0;
+                }
+                catch (OperationCanceledException) { Codigo = 2; }
+                catch (Exception ex) { Codigo = cancelou ? 2 : 1; erro = ex.Message; }
+                BeginInvoke((Action)delegate
+                {
+                    if (Codigo == 1) MessageBox.Show(this, L.T("bsr_falhou") + Operacoes.LogRecompilacao + "\n\n" + erro,
+                                                     Instalacao.Titulo, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Close();
+                });
+            });
+            t.IsBackground = true; t.Start();
+        };
+    }
+}
+
 static class ProgramaInstalador
 {
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -894,13 +993,14 @@ static class ProgramaInstalador
         Application.SetCompatibleTextRenderingDefault(false);
         L.Idioma = "en";
         try { L.Idioma = File.ReadAllText(L.Arquivo(Path.GetDirectoryName(Application.ExecutablePath))).Trim(); } catch { }
-        bool desinstalar = Pacote.Localizar() == null, silencioso = false;
+        bool desinstalar = Pacote.Localizar() == null, silencioso = false, recompilar = false;
         var e = new Escolhas();
         for (int i = 0; i < args.Length; i++)
         {
             string a = args[i].ToLowerInvariant(), v = i + 1 < args.Length ? args[i + 1] : null;
             if (a == "/desinstalar") desinstalar = true;
             else if (a == "/silencioso") silencioso = true;
+            else if (a == "/recompilar") recompilar = true;   // BSRMaster fork: the installed copy rebuilds the game
             else if (a == "/sematalhos") e.Desktop = e.Menu = false;
             else if (v == null) continue;
             else if (a == "/pasta") { e.Destino = v; i++; }
@@ -908,6 +1008,12 @@ static class ProgramaInstalador
             else if (a == "/pup") { e.Pup = v; i++; }
             else if (a == "/idioma") { L.Idioma = v.ToLowerInvariant(); i++; }
             else if (a == "/dados") { Instalacao.Dados = Path.GetFullPath(v); i++; }   // keep the player's profile across elevation
+        }
+        if (recompilar)
+        {
+            var j = new JanelaRecompilar(Path.GetDirectoryName(Application.ExecutablePath));
+            Application.Run(j);
+            Environment.Exit(j.Codigo);
         }
         // "/silencioso /jogo <iso or folder> [/pup <PS3UPDAT.PUP>] [/pasta <folder>] [/sematalhos]" installs with
         // no window (Program Files by default; progress in logs\instalacao-progresso.txt);

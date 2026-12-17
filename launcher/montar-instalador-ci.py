@@ -17,7 +17,7 @@ refs = None
 HOST = ['CMakeLists.txt', 'main.cpp', 'stubs.cpp', 'sail_bridge.cpp', 'generate_spu_variants.py',
         'generate_native_kernels.py', 'patch_game_timing.py', 'generate_fonts.py', 'spu-manifest.json',
         'font-manifest.json', 'construir.py', 'gerar_edicoes.py', 'edicoes-recompilado.json',
-        'aplicar_bsrmaster.py', 'bsrmaster/patch.yml']   # BSRMaster fork: skins and movesets
+        'aplicar_bsrmaster.py']   # BSRMaster fork: applies the patch BSRMaster installs
 FORA_SDK = {'.git', 'scratch', '__pycache__', 'build', 'out'}
 # SHA-256 of the third-party files inside the published v1.1 setup: the CI build must ship the same ones.
 ESPERADO = {

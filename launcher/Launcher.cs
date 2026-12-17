@@ -558,7 +558,49 @@ class JanelaLauncher : Form
                 AvisoLauncher.Mostrar(this, L.T("pedir_dump"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 EscolherJogo();
             }
+            else OferecerRecompilar();
         };
+    }
+
+    // BSRMaster (fork): BSRMaster installed (or removed) its patch for the recomp. The game is recompiled
+    // with it by the installed copy of the setup (it needs administrator rights for Program Files).
+    // Returns true while that runs: the launcher is hidden and comes back when it ends.
+    bool recompilarDepois;
+    bool OferecerRecompilar()
+    {
+        if (recompilarDepois || !Instalacao.PatchBsrPendente()) return false;
+        bool comPatch = File.Exists(Instalacao.PatchBsr);
+        if (AvisoLauncher.Escolher(this, L.T(comPatch ? "bsr_recompilar" : "bsr_recompilar_sem"), Text,
+                                   L.T("bsr_agora"), L.T("bsr_depois")) != 0) { recompilarDepois = true; return false; }
+        if (Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Instalacao.Jogo)).Length > 0)
+        {
+            AvisoLauncher.Mostrar(this, L.T("bsr_jogo_aberto"), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+        Process p;
+        try
+        {
+            p = Process.Start(new ProcessStartInfo(Path.Combine(Instalacao.Pasta, "Desinstalar.exe"),
+                "/recompilar /idioma " + L.Idioma + " /dados \"" + Instalacao.Dados + "\"") { UseShellExecute = true });
+        }
+        catch (Exception) { recompilarDepois = true; return false; }   // e.g. the administrator prompt was declined
+        if (p == null) return false;
+        Hide();
+        var t = new System.Threading.Thread(() =>
+        {
+            p.WaitForExit();
+            int codigo = p.ExitCode;
+            BeginInvoke((Action)delegate
+            {
+                Show(); Activate();
+                if (codigo == 0 && !Instalacao.PatchBsrPendente())
+                    AvisoLauncher.Mostrar(this, L.T(comPatch ? "bsr_pronto" : "bsr_pronto_sem"), Text,
+                                          MessageBoxButtons.OK, MessageBoxIcon.Information);
+                else recompilarDepois = true;   // cancelled or failed: the previous game is kept
+            });
+        });
+        t.IsBackground = true; t.Start();
+        return true;
     }
 
     void SalvarCfg(bool exigirGravacao = false)
@@ -1128,6 +1170,7 @@ class JanelaLauncher : Form
     void Jogar()
     {
         if (raizJogo == null) { EscolherJogo(); return; }
+        if (OferecerRecompilar()) return;
         if (!elfPronto && !ValidarJogo(raizJogo, true)) return;
         SalvarCfg();
         string firmware = PrepararFirmware(this);

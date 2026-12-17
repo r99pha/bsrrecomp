@@ -265,7 +265,8 @@ static class Compilacao
 
     // Runs construir.py; progresso(sub-step 1..7, done, total). The output goes to the log.
     public static void Construir(string[] ferramentas, string kit, string elf, string[] prx, string trabalho, string bin,
-                                 string log, Action<int, int, int> progresso, Func<bool> cancelado, string hashExperimental = null)
+                                 string log, Action<int, int, int> progresso, Func<bool> cancelado, string hashExperimental = null,
+                                 string patchBsr = null)
     {
         // The sources go next to the tools too, so no build path depends on the chosen install folder.
         string copia = Path.Combine(trabalho, "kit");
@@ -279,6 +280,7 @@ static class Compilacao
                       "\" --ninja \"" + ferramentas[2] + "\" --trabalho \"" + Path.Combine(trabalho, "jogo") +
                       "\" --saida \"" + bin + "\" --jobs " + Sistema.Tarefas();
         if (hashExperimental != null) args += " --experimental-elf-sha256 " + hashExperimental;
+        if (patchBsr != null) args += " --patch-bsrmaster \"" + patchBsr + "\"";   // BSRMaster fork
         var psi = new ProcessStartInfo(ferramentas[0], args)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -309,6 +311,7 @@ static class Compilacao
             IntPtr job = Execucao.JobQueFechaJunto();
             try
             {
+                saida.WriteLine("construir.py " + args);   // BSRMaster fork: shows the patch passed
                 p.Start();
                 Execucao.AssignProcessToJobObject(job, p.Handle);
                 p.BeginOutputReadLine(); p.BeginErrorReadLine();

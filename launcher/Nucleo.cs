@@ -20,7 +20,7 @@ static class Instalacao
     public const string NomeAtalho = "r99pha's BSRRecomp";
     public const string PastaPadrao = "r99pha BSRRecomp";   // default install folder under Program Files
     public const string Id = "r99phaBSRRecomp";   // ASCII: data folder, registry key
-    public const string Versao = "r1.0";
+    public const string Versao = "r1.1";
     public const string VersaoOriginal = "1.4.1";   // the upstream release this fork is based on
 
     // The launcher's folder: bin\, configuracao.json, rpcs3\, firmware\ (personal build).
@@ -36,6 +36,25 @@ static class Instalacao
     public static string Jogo { get { return Path.Combine(PastaRevisao ?? Path.Combine(Pasta, "bin"), "BleachRecomp.exe"); } }
     public static string Launcher { get { return Path.Combine(Pasta, "Bleach Launcher.exe"); } }
     public static string Icone { get { return Path.Combine(Pasta, "Bleach Launcher.exe"); } }
+
+    // BSRMaster (fork): BSRMaster installs its patch (skins and movesets) here, the same one it writes to
+    // RPCS3's patches folder. construir.py compiles it into the game and records its SHA-256 in
+    // bin\bsrmaster-patch.txt ("none" without a patch).
+    public static string PatchBsr { get { return Path.Combine(Dados, "patches", "bsrmaster.yml"); } }
+    public static string PatchBsrCompilado { get { return Path.Combine(Pasta, "bin", "bsrmaster-patch.txt"); } }
+    public static string PatchBsrSeHouver { get { return File.Exists(PatchBsr) ? PatchBsr : null; } }
+    // True when BSRMaster installed (or removed) a patch that is not the one in the game.
+    public static bool PatchBsrPendente()
+    {
+        if (PastaRevisao != null) return false;   // a build for an experimental EBOOT is not rebuilt here
+        try
+        {
+            string instalado = File.Exists(PatchBsr) ? Util.Sha256(PatchBsr) : "none";
+            string compilado = File.Exists(PatchBsrCompilado) ? File.ReadAllText(PatchBsrCompilado).Trim() : "none";
+            return instalado != compilado;
+        }
+        catch { return false; }
+    }
 }
 
 // launcher.cfg: key=value lines (jogo, resolucao, fps, tela).

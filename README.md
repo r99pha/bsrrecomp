@@ -3,7 +3,7 @@
 > **EN —** This is **r99pha's BSRRecomp**, a parallel fork of
 > [xPXavierx's recomp](https://github.com/xPXavierx/bleach-soul-resurreccion-recomp), based on its v1.4.1. The
 > recompilation is their work. This fork adds:
-> - the **BSRMaster** patch (skins and movesets), built into the recompiled game;
+> - support for the **BSRMaster** patch (skins and movesets): BSRMaster 2.3.0 or newer installs it, as it does for RPCS3, and the launcher recompiles the game with it (a few minutes, only when the patch changes);
 > - **Import save…** in the launcher: from RPCS3, from a folder (such as the original recomp's data folder) or from a `.zip`;
 > - a fix for the overlapping text on the launcher's Controls screen;
 > - a button to the community's Discord server.
@@ -14,7 +14,7 @@
 > **PT —** Este é o **r99pha's BSRRecomp**, um fork paralelo do
 > [recomp do xPXavierx](https://github.com/xPXavierx/bleach-soul-resurreccion-recomp), baseado na v1.4.1 dele. A
 > recompilação é trabalho dele. Este fork acrescenta:
-> - o patch do **BSRMaster** (skins e movesets), embutido no jogo recompilado;
+> - suporte ao patch do **BSRMaster** (skins e movesets): o BSRMaster 2.3.0 ou mais novo instala o patch, como faz no RPCS3, e o launcher recompila o jogo com ele (alguns minutos, só quando o patch muda);
 > - **Importar save…** no launcher: do RPCS3, de uma pasta (como a pasta de dados do recomp original) ou de um `.zip`;
 > - a correção do texto encavalado na tela de Controles do launcher;
 > - um botão para o servidor da comunidade no Discord.

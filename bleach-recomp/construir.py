@@ -10,7 +10,7 @@ Progress on stdout for the installer: "@@etapa <n> <total> <name>" and "@@compil
 
 Usage: python construir.py --elf EBOOT.elf --firmware <dir with libfont.prx ...> --kit <dir with
 ps3recomp\\ and bleach-recomp\\> --toolchain <llvm-mingw\\bin> --cmake cmake.exe --ninja ninja.exe
---trabalho <work dir> --saida <bin dir> [--jobs N] [--gerar-apenas] [--sem-edicoes]"""
+--trabalho <work dir> --saida <bin dir> [--jobs N] [--gerar-apenas] [--sem-edicoes] [--patch-bsrmaster patch.yml]"""
 import argparse
 import hashlib
 import json
@@ -86,7 +86,8 @@ def main():
     p.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     p.add_argument('--gerar-apenas', action='store_true', help='stop after generating the sources')
     p.add_argument('--sem-edicoes', action='store_true', help='skip the hand edits (for gerar_edicoes.py)')
-    p.add_argument('--sem-bsrmaster', action='store_true', help='skip the BSRMaster patch (skins and movesets)')
+    p.add_argument('--patch-bsrmaster', type=Path,
+                   help='the BSRMaster patch (skins and movesets) that BSRMaster installed; without it the game is built as is')
     a = p.parse_args()
 
     elf = a.elf.resolve()
@@ -132,9 +133,15 @@ def main():
     rodar(py, raiz / 'patch_game_timing.py', raiz / 'recompiled')
     if not a.sem_edicoes:
         aplicar_edicoes(raiz, host / 'edicoes-recompilado.json', 'recompiled/')
-    # BSRMaster (fork): the RPCS3 patch's code caves, applied to the lifted code after the hand edits.
-    if not a.sem_edicoes and not a.sem_bsrmaster:
-        rodar(py, host / 'aplicar_bsrmaster.py', raiz / 'recompiled', host / 'bsrmaster' / 'patch.yml', elf, tools)
+    # BSRMaster (fork): the code caves of the patch BSRMaster installed (the same one it writes for
+    # RPCS3), applied to the lifted code after the hand edits. bsrmaster-patch.txt in the output
+    # records which patch went in, so the launcher knows when BSRMaster installs another one.
+    patch_bsr = a.patch_bsrmaster.resolve() if a.patch_bsrmaster and a.patch_bsrmaster.is_file() else None
+    print('BSRMaster patch file: %s -> %s' % (a.patch_bsrmaster, patch_bsr or 'not found, building without it'), flush=True)
+    if patch_bsr and a.sem_edicoes:
+        raise SystemExit('The BSRMaster patch needs the hand edits.')
+    if patch_bsr:
+        rodar(py, host / 'aplicar_bsrmaster.py', raiz / 'recompiled', patch_bsr, elf, tools)
     else:
         (raiz / 'recompiled' / 'bsrmaster_caves.cpp').write_text(
             '#include "ppu_recomp.h"\nextern "C" void bsr_instalar_caves(void) {}\n', encoding='utf-8', newline='\n')
@@ -204,6 +211,7 @@ def main():
     rodar(cc / 'llvm-strip.exe', '--strip-debug', '-o', saida / 'BleachRecomp.exe', build / 'BleachRecomp.exe')
     for dll in ('libc++.dll', 'libunwind.dll'):
         shutil.copy2(cc.parent / 'x86_64-w64-mingw32' / 'bin' / dll, saida / dll)
+    (saida / 'bsrmaster-patch.txt').write_text((sha(patch_bsr.read_bytes()) if patch_bsr else 'none') + '\n', encoding='ascii')
     print('@@pronto', flush=True)
 
 
